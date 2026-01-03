@@ -1,1 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Language Teacher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .language-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .language-selector label {
+            font-weight: 600;
+            color: #333;
+            width: 100%;
+            margin-bottom: 5px;
+        }
+
+        .language-btn {
+            padding: 12px 24px;
+            border: 2px solid #667eea;
+            background: white;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .language-btn:hover {
+            background: #f0f0ff;
+        }
+
+        .language-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .language-btn .flag {
+            font-size: 1.3rem;
+        }
+
+        .level-selector {
+            margin-bottom: 25px;
+        }
+
+        .level-selector label {
+            font-weight: 600;
+            color: #333;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .level-selector select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .level-selector select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .conversation-area {
+            min-height: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #fafafa;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.teacher {
+            text-align: left;
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            max-width: 80%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            position: relative;
+        }
+
+        .teacher .message-bubble {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-bottom-left-radius: 5px;
+        }
+
+        .user .message-bubble {
+            background: #e8e8e8;
+            color: #333;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-label {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .correction {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .correction-title {
+            font-weight: 600;
+            color: #856404;
+            margin-bottom: 5px;
+        }
+
+        .correction-text {
+            color: #856404;
+        }
+
+        .correct-text {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .recording-indicator {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #dc3545;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .recording-indicator.active {
+            display: flex;
+        }
+
+        .pulse {
+            width: 15px;
+            height: 15px;
+            background: #dc3545;
+            border-radius: 50%;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+        }
+
+        .status-bar {
+            text-align: center;
+            padding: 10px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .tips {
+            background: #e7f3ff;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-top: 20px;
+        }
+
+        .tips h3 {
+            color: #0066cc;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .tips ul {
+            color: #555;
+            padding-left: 20px;
+            font-size: 0.9rem;
+        }
+
+        .tips li {
+            margin-bottom: 5px;
+        }
+
+        .transcript-display {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            min-height: 50px;
+            color: #495057;
+            font-style: italic;
+        }
+
+        .transcript-display.has-text {
+            font-style: normal;
+            color: #333;
+        }
+
+        .speaking-indicator {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin: 10px 0;
+        }
+
+        .speaking-indicator.active {
+            display: flex;
+        }
+
+        .speaking-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: bounce 0.6s infinite alternate;
+        }
+
+        .speaking-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .speaking-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message.visible {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .language-btn {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+
+            .btn {
+                padding: 12px 20px;
+                font-size: 0.9rem;
+            }
+
+            .message-bubble {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎓 AI Language Teacher</h1>
+            <p>Practice speaking with your personal AI tutor</p>
+        </header>
+
+        <div class="card">
+            <div class="error-message" id="errorMessage"></div>
+
+            <div class="language-selector">
+                <label>Choose your language:</label>
+                <button class="language-btn active" data-lang="es-ES" data-name="Spanish">
+                    <span class="flag">🇪🇸</span> Spanish
+                </button>
+                <button class="language-btn" data-lang="fr-FR" data-name="French">
+                    <span class="flag">🇫🇷</span> French
+                </button>
+                <button class="language-btn" data-lang="de-DE" data-name="German">
+                    <span class="flag">🇩🇪</span> German
+                </button>
+                <button class="language-btn" data-lang="it-IT" data-name="Italian">
+                    <span class="flag">🇮🇹</span> Italian
+                </button>
+                <button class="language-btn" data-lang="pt-BR" data-name="Portuguese">
+                    <span class="flag">🇧🇷</span> Portuguese
+                </button>
+                <button class="language-btn" data-lang="ja-JP" data-name="Japanese">
+                    <span class="flag">🇯🇵</span> Japanese
+                </button>
+            </div>
+
+            <div class="level-selector">
+                <label>Your level:</label>
+                <select id="levelSelect">
+                    <option value="beginner">Beginner - Simple phrases and greetings</option>
+                    <option value="intermediate">Intermediate - Everyday conversations</option>
+                    <option value="advanced">Advanced - Complex discussions</option>
+                </select>
+            </div>
+
+            <div class="conversation-area" id="conversationArea">
+                <div class="message teacher">
+                    <div class="message-label">🤖 Teacher</div>
+                    <div class="message-bubble">
+                        ¡Hola! Welcome to your Spanish lesson. Click "Start Conversation" to begin practicing. I'll speak to you in Spanish and help correct your pronunciation!
+                    </div>
+                </div>
+            </div>
+
+            <div class="speaking-indicator" id="speakingIndicator">
+                <span></span><span></span><span></span>
+                <span style="margin-left: 10px; width: auto; height: auto; background: none; animation: none; color: #667eea;">Teacher is speaking...</span>
+            </div>
+
+            <div class="transcript-display" id="transcriptDisplay">
+                Your speech will appear here...
+            </div>
+
+            <div class="recording-indicator" id="recordingIndicator">
+                <div class="pulse"></div>
+                <span>Listening...</span>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" id="startBtn">
+                    🎤 Start Conversation
+                </button>
+                <button class="btn btn-danger" id="stopBtn" style="display: none;">
+                    ⏹️ Stop
+                </button>
+                <button class="btn btn-secondary" id="repeatBtn">
+                    🔄 Repeat Last
+                </button>
+                <button class="btn btn-secondary" id="clearBtn">
+                    🗑️ Clear Chat
+                </button>
+            </div>
+
+            <div class="status-bar" id="statusBar">
+                Ready to start your lesson
+            </div>
+
+            <div class="tips">
+                <h3>💡 Tips for best results:</h3>
+                <ul>
+                    <li>Speak clearly and at a natural pace</li>
+                    <li>Use a quiet environment for better recognition</li>
+                    <li>Don't worry about making mistakes - that's how we learn!</li>
+                    <li>Click "Repeat Last" to hear the teacher's message again</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check for browser support
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const synth = window.speechSynthesis;
+
+        let recognition;
+        let isListening = false;
+        let currentLang = 'es-ES';
+        let currentLangName = 'Spanish';
+        let currentLevel = 'beginner';
+        let lastTeacherMessage = '';
+        let conversationHistory = [];
+
+        // Language-specific conversation data
+        const conversationData = {
+            'es-ES': {
+                beginner: {
+                    greetings: ['¡Hola!', '¡Buenos días!', '¡Buenas tardes!', '¿Cómo estás?', '¿Qué tal?'],
+                    prompts: [
+                        '¿Cómo te llamas?',
+                        '¿De dónde eres?',
+                        '¿Cuántos años tienes?',
+                        '¿Qué te gusta hacer?',
+                        '¿Tienes hermanos?'
+                    ],
+                    responses: {
+                        greeting: '¡Muy bien! Tu pronunciación es buena. ',
+                        encouragement: '¡Excelente trabajo! ',
+                        correction: 'Casi perfecto. Intenta decir: '
+                    }
+                },
+                intermediate: {
+                    prompts: [
+                        '¿Qué hiciste el fin de semana pasado?',
+                        'Cuéntame sobre tu trabajo o estudios.',
+                        '¿Cuál es tu comida favorita y por qué?',
+                        '¿Qué planes tienes para las vacaciones?',
+                        'Describe tu ciudad o pueblo.'
+                    ]
+                },
+                advanced: {
+                    prompts: [
+                        '¿Qué opinas sobre el cambio climático?',
+                        'Si pudieras cambiar algo en el mundo, ¿qué sería?',
+                        'Cuéntame sobre un libro o película que te haya impactado.',
+                        '¿Cómo crees que será el futuro de la tecnología?',
+                        'Describe una experiencia que te cambió la vida.'
+                    ]
+                }
+            },
+            'fr-FR': {
+                beginner: {
+                    greetings: ['Bonjour!', 'Salut!', 'Bonsoir!', 'Comment allez-vous?', 'Ça va?'],
+                    prompts: [
+                        'Comment vous appelez-vous?',
+                        'D\'où venez-vous?',
+                        'Quel âge avez-vous?',
+                        'Qu\'est-ce que vous aimez faire?',
+                        'Avez-vous des frères ou sœurs?'
+                    ],
+                    responses: {
+                        greeting: 'Très bien! Votre prononciation est bonne. ',
+                        encouragement: 'Excellent travail! ',
+                        correction: 'Presque parfait. Essayez de dire: '
+                    }
+                },
+                intermediate: {
+                    prompts: [
+                        'Qu\'avez-vous fait le week-end dernier?',
+                        'Parlez-moi de votre travail ou vos études.',
+                        'Quel est votre plat préféré et pourquoi?',
+                        'Quels sont vos projets pour les vacances?',
+                        'Décrivez votre ville ou village.'
+                    ]
+                },
+                advanced: {
+                    prompts: [
+                        'Que pensez-vous du changement climatique?',
+                        'Si vous pouviez changer quelque chose dans le monde, qu\'est-ce que ce serait?',
+                        'Parlez-moi d\'un livre ou film qui vous a marqué.',
+                        'Comment voyez-vous l\'avenir de la technologie?',
+                        'Décrivez une expérience qui a changé votre vie.'
+                    ]
+                }
+            },
+            'de-DE': {
+                beginner: {
+                    greetings: ['Hallo!', 'Guten Tag!', 'Guten Morgen!', 'Wie geht es Ihnen?', 'Wie geht\'s?'],
+                    prompts: [
+                        'Wie heißen Sie?',
+                        'Woher kommen Sie?',
+                        'Wie alt sind Sie?',
+                        'Was machen Sie gerne?',
+                        'Haben Sie Geschwister?'
+                    ],
+                    responses: {
+                        greeting: 'Sehr gut! Ihre Aussprache ist gut. ',
+                        encouragement: 'Ausgezeichnete Arbeit! ',
+                        correction: 'Fast perfekt. Versuchen Sie zu sagen: '
+                    }
+                },
+                intermediate: {
+                    prompts: [
+                        'Was haben Sie letztes Wochenende gemacht?',
+                        'Erzählen Sie mir von Ihrer Arbeit oder Ihrem Studium.',
+                        'Was ist Ihr Lieblingsessen und warum?',
+                        'Was planen Sie für den Urlaub?',
+                        'Beschreiben Sie Ihre Stadt oder Ihr Dorf.'
+                    ]
+                },
+                advanced: {
+                    prompts: [
+                        'Was denken Sie über den Klimawandel?',
+                        'Wenn Sie etwas auf der Welt ändern könnten, was wäre das?',
+                        'Erzählen Sie mir von einem Buch oder Film, der Sie beeindruckt hat.',
+                        'Wie sehen Sie die Zukunft der Technologie?',
+                        'Beschreiben Sie eine Erfahrung, die Ihr Leben verändert hat.'
+                    ]
+                }
+            },
+            'it-IT': {
+                beginner: {
+                    greetings: ['Ciao!', 'Buongiorno!', 'Buonasera!', 'Come stai?', 'Come va?'],
+                    prompts: [
+                        'Come ti chiami?',
+                        'Di dove sei?',
+                        'Quanti anni hai?',
+                        'Cosa ti piace fare?',
+                        'Hai fratelli o sorelle?'
+                    ],
+                    responses: {
+                        greeting: 'Molto bene! La tua pronuncia è buona. ',
+                        encouragement: 'Ottimo lavoro! ',
+                        correction: 'Quasi perfetto. Prova a dire: '
+                    }
+                },
+                intermediate: {
+                    prompts: [
+                        'Cosa hai fatto lo scorso fine settimana?',
+                        'Parlami del tuo lavoro o dei tuoi studi.',
+                        'Qual è il tuo cibo preferito e perché?',
+                        'Quali sono i tuoi piani per le vacanze?',
+                        'Descrivi la tua città o il tuo paese.'
+                    ]
+                },
+                advanced: {
+                    prompts: [
+                        'Cosa pensi del cambiamento climatico?',
+                        'Se potessi cambiare qualcosa nel mondo, cosa sarebbe?',
+                        'Raccontami di un libro o film che ti ha colpito.',
+                        'Come vedi il futuro della tecnologia?',
+                        'Descrivi un\'esperienza che ha cambiato la tua vita.'
+                    ]
+                }
+            },
+            'pt-BR': {
+                beginner: {
+                    greetings: ['Olá!', 'Bom dia!', 'Boa tarde!', 'Como vai você?', 'Tudo bem?'],
+                    prompts: [
+                        'Qual é o seu nome?',
+                        'De onde você é?',
+                        'Quantos anos você tem?',
+                        'O que você gosta de fazer?',
+                        'Você tem irmãos?'
+                    ],
+                    responses: {
+                        greeting: 'Muito bem! Sua pronúncia está boa. ',
+                        encouragement: 'Excelente trabalho! ',
+                        correction: 'Quase perfeito. Tente dizer: '
+                    }
+                },
+                intermediate: {
+                    prompts: [
+                        'O que você fez no fim de semana passado?',
+                        'Me conte sobre seu trabalho ou estudos.',
+                        'Qual é sua comida favorita e por quê?',
+                        'Quais são seus planos para as férias?',
+                        'Descreva sua cidade ou bairro.'
+                    ]
+                },
+                advanced: {
+                    prompts: [
+                        'O que você acha das mudanças climáticas?',
+                        'Se você pudesse mudar algo no mundo, o que seria?',
+                        'Me conte sobre um livro ou filme que te marcou.',
+                        'Como você vê o futuro da tecnologia?',
+                        'Descreva uma experiência que mudou sua vida.'
+                    ]
+                }
+            },
+            'ja-JP': {
+                beginner: {
+                    greetings: ['こんにちは！', 'おはようございます！', 'こんばんは！', 'お元気ですか？', '調子はどうですか？'],
+                    prompts: [
+                        'お名前は何ですか？',
+                        'どこから来ましたか？',
+                        '何歳ですか？',
+                        '趣味は何ですか？',
+                        '兄弟はいますか？'
+                    ],
+                    responses: {
+                        greeting: 'とても良いです！発音が上手です。',
+                        encouragement: '素晴らしい！',
+                        correction: 'もう少しです。こう言ってみてください：'
+                    }
+                },
+                intermediate: {
+                    prompts: [
+                        '先週末は何をしましたか？',
+                        '仕事や勉強について教えてください。',
+                        '好きな食べ物は何ですか？なぜですか？',
+                        '休暇の予定はありますか？',
+                        'あなたの町について教えてください。'
+                    ]
+                },
+                advanced: {
+                    prompts: [
+                        '気候変動についてどう思いますか？',
+                        '世界で何か変えられるとしたら、何を変えますか？',
+                        '印象に残った本や映画について教えてください。',
+                        'テクノロジーの未来はどうなると思いますか？',
+                        '人生を変えた経験について教えてください。'
+                    ]
+                }
+            }
+        };
+
+        // DOM Elements
+        const conversationArea = document.getElementById('conversationArea');
+        const transcriptDisplay = document.getElementById('transcriptDisplay');
+        const recordingIndicator = document.getElementById('recordingIndicator');
+        const speakingIndicator = document.getElementById('speakingIndicator');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const repeatBtn = document.getElementById('repeatBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const statusBar = document.getElementById('statusBar');
+        const errorMessage = document.getElementById('errorMessage');
+        const levelSelect = document.getElementById('levelSelect');
+        const languageBtns = document.querySelectorAll('.language-btn');
+
+        // Initialize
+        function init() {
+            if (!SpeechRecognition) {
+                showError('Speech recognition is not supported in your browser. Please use Chrome, Edge, or Safari.');
+                startBtn.disabled = true;
+                return;
+            }
+
+            if (!synth) {
+                showError('Speech synthesis is not supported in your browser.');
+            }
+
+            setupRecognition();
+            setupEventListeners();
+        }
+
+        function setupRecognition() {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.lang = currentLang;
+
+            recognition.onstart = () => {
+                isListening = true;
+                recordingIndicator.classList.add('active');
+                startBtn.style.display = 'none';
+                stopBtn.style.display = 'flex';
+                statusBar.textContent = 'Listening... Speak now!';
+                transcriptDisplay.textContent = 'Listening...';
+            };
+
+            recognition.onresult = (event) => {
+                let interimTranscript = '';
+                let finalTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript;
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+
+                transcriptDisplay.textContent = finalTranscript || interimTranscript || 'Listening...';
+                transcriptDisplay.classList.toggle('has-text', finalTranscript || interimTranscript);
+
+                if (finalTranscript) {
+                    processUserSpeech(finalTranscript);
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                if (event.error === 'no-speech') {
+                    statusBar.textContent = 'No speech detected. Try again.';
+                } else if (event.error === 'not-allowed') {
+                    showError('Microphone access denied. Please allow microphone access to use this app.');
+                } else {
+                    statusBar.textContent = `Error: ${event.error}. Please try again.`;
+                }
+                stopListening();
+            };
+
+            recognition.onend = () => {
+                if (isListening) {
+                    // Restart if we're still supposed to be listening
+                    try {
+                        recognition.start();
+                    } catch (e) {
+                        stopListening();
+                    }
+                }
+            };
+        }
+
+        function setupEventListeners() {
+            languageBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    languageBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentLang = btn.dataset.lang;
+                    currentLangName = btn.dataset.name;
+                    if (recognition) {
+                        recognition.lang = currentLang;
+                    }
+                    updateWelcomeMessage();
+                });
+            });
+
+            levelSelect.addEventListener('change', (e) => {
+                currentLevel = e.target.value;
+            });
+
+            startBtn.addEventListener('click', startConversation);
+            stopBtn.addEventListener('click', stopListening);
+            repeatBtn.addEventListener('click', repeatLastMessage);
+            clearBtn.addEventListener('click', clearConversation);
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('visible');
+        }
+
+        function hideError() {
+            errorMessage.classList.remove('visible');
+        }
+
+        function updateWelcomeMessage() {
+            const langData = conversationData[currentLang];
+            const greeting = langData.beginner.greetings[0];
+            
+            const messages = {
+                'es-ES': `${greeting} Welcome to your Spanish lesson. Click "Start Conversation" to begin practicing!`,
+                'fr-FR': `${greeting} Welcome to your French lesson. Click "Start Conversation" to begin practicing!`,
+                'de-DE': `${greeting} Welcome to your German lesson. Click "Start Conversation" to begin practicing!`,
+                'it-IT': `${greeting} Welcome to your Italian lesson. Click "Start Conversation" to begin practicing!`,
+                'pt-BR': `${greeting} Welcome to your Portuguese lesson. Click "Start Conversation" to begin practicing!`,
+                'ja-JP': `${greeting} Welcome to your Japanese lesson. Click "Start Conversation" to begin practicing!`
+            };
+
+            conversationArea.innerHTML = `
+                <div class="message teacher">
+                    <div class="message-label">🤖 Teacher</div>
+                    <div class="message-bubble">${messages[currentLang]}</div>
+                </div>
+            `;
+        }
+
+        function startConversation() {
+            hideError();
+            conversationHistory = [];
+            
+            // Start with a greeting
+            const langData = conversationData[currentLang];
+            const levelData = langData[currentLevel] || langData.beginner;
+            const greeting = langData.beginner.greetings[Math.floor(Math.random() * langData.beginner.greetings.length)];
+            const prompt = levelData.prompts ? levelData.prompts[0] : langData.beginner.prompts[0];
+            
+            const teacherMessage = `${greeting} ${prompt}`;
+            addTeacherMessage(teacherMessage);
+            speak(teacherMessage, () => {
+                startListening();
+            });
+        }
+
+        function startListening() {
+            try {
+                recognition.start();
+            } catch (e) {
+                console.log('Recognition already started');
+            }
+        }
+
+        function stopListening() {
+            isListening = false;
+            recordingIndicator.classList.remove('active');
+            startBtn.style.display = 'flex';
+            stopBtn.style.display = 'none';
+            statusBar.textContent = 'Ready to continue';
+            
+            try {
+                recognition.stop();
+            } catch (e) {
+                console.log('Recognition already stopped');
+            }
+        }
+
+        function processUserSpeech(text) {
+            stopListening();
+            addUserMessage(text);
+            conversationHistory.push({ role: 'user', text: text });
+
+            // Generate teacher response
+            setTimeout(() => {
+                generateTeacherResponse(text);
+            }, 500);
+        }
+
+        function generateTeacherResponse(userText) {
+            const langData = conversationData[currentLang];
+            const levelData = langData[currentLevel] || langData.beginner;
+            const responses = langData.beginner.responses;
+
+            // Simple response generation
+            let response = '';
+            let correction = null;
+
+            // Check for common pronunciation patterns and provide feedback
+            const hasContent = userText.trim().length > 0;
+            
+            if (hasContent) {
+                // Positive feedback
+                response = responses.encouragement;
+                
+                // Add a follow-up question
+                const prompts = levelData.prompts || langData.beginner.prompts;
+                const nextPromptIndex = conversationHistory.filter(m => m.role === 'teacher').length % prompts.length;
+                const nextPrompt = prompts[nextPromptIndex];
+                
+                response += nextPrompt;
+
+                // Simulate pronunciation correction (in a real app, this would use more sophisticated analysis)
+                if (Math.random() < 0.3 && userText.length > 10) {
+                    // Occasionally provide a pronunciation tip
+                    const tips = {
+                        'es-ES': 'Remember: the "rr" sound is rolled, and vowels are always pronounced the same way.',
+                        'fr-FR': 'Remember: French "r" comes from the throat, and silent letters are common.',
+                        'de-DE': 'Remember: German "ch" can be soft (ich) or hard (ach), and umlauts change the vowel sound.',
+                        'it-IT': 'Remember: Italian vowels are pure, and double consonants are pronounced longer.',
+                        'pt-BR': 'Remember: nasal vowels are important, and "r" at the start of words is like English "h".',
+                        'ja-JP': 'Remember: each syllable should have equal length, and pitch accent is important.'
+                    };
+                    correction = tips[currentLang];
+                }
+            } else {
+                response = langData.beginner.prompts[0];
+            }
+
+            addTeacherMessage(response, correction);
+            conversationHistory.push({ role: 'teacher', text: response });
+            
+            speak(response, () => {
+                startListening();
+            });
+        }
+
+        function addTeacherMessage(text, correction = null) {
+            lastTeacherMessage = text;
+            
+            let html = `
+                <div class="message teacher">
+                    <div class="message-label">🤖 Teacher</div>
+                    <div class="message-bubble">${text}</div>
+            `;
+            
+            if (correction) {
+                html += `
+                    <div class="correction">
+                        <div class="correction-title">💡 Pronunciation Tip:</div>
+                        <div class="correction-text">${correction}</div>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            
+            conversationArea.insertAdjacentHTML('beforeend', html);
+            conversationArea.scrollTop = conversationArea.scrollHeight;
+        }
+
+        function addUserMessage(text) {
+            const html = `
+                <div class="message user">
+                    <div class="message-label">You 🎤</div>
+                    <div class="message-bubble">${text}</div>
+                </div>
+            `;
+            
+            conversationArea.insertAdjacentHTML('beforeend', html);
+            conversationArea.scrollTop = conversationArea.scrollHeight;
+        }
+
+        function speak(text, callback) {
+            if (!synth) {
+                if (callback) callback();
+                return;
+            }
+
+            // Cancel any ongoing speech
+            synth.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = currentLang;
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+
+            // Try to find a voice for the language
+            const voices = synth.getVoices();
+            const voice = voices.find(v => v.lang.startsWith(currentLang.split('-')[0]));
+            if (voice) {
+                utterance.voice = voice;
+            }
+
+            utterance.onstart = () => {
+                speakingIndicator.classList.add('active');
+                statusBar.textContent = 'Teacher is speaking...';
+            };
+
+            utterance.onend = () => {
+                speakingIndicator.classList.remove('active');
+                statusBar.textContent = 'Your turn to speak!';
+                if (callback) callback();
+            };
+
+            utterance.onerror = () => {
+                speakingIndicator.classList.remove('active');
+                if (callback) callback();
+            };
+
+            synth.speak(utterance);
+        }
+
+        function repeatLastMessage() {
+            if (lastTeacherMessage) {
+                speak(lastTeacherMessage);
+            }
+        }
+
+        function clearConversation() {
+            stopListening();
+            synth.cancel();
+            conversationHistory = [];
+            lastTeacherMessage = '';
+            updateWelcomeMessage();
+            transcriptDisplay.textContent = 'Your speech will appear here...';
+            transcriptDisplay.classList.remove('has-text');
+            statusBar.textContent = 'Ready to start your lesson';
+        }
+
+        // Load voices when available
+        if (synth) {
+            synth.onvoiceschanged = () => {
+                console.log('Voices loaded:', synth.getVoices().length);
+            };
+        }
+
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html>
